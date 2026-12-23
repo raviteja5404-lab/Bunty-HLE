@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43"><title>KAGB Personal Housing Assistant</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--ink:#172b4d;--muted:#62748a;--line:#dce4ee;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #102a4322}
+header .sub{font-size:12px;color:#c8d8e8;margin-top:3px}
+main{max-width:980px;margin:auto;padding:14px 14px 92px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 14px;position:sticky;top:67px;background:var(--bg);z-index:4}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;white-space:nowrap;color:var(--ink);font-weight:650}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{display:none}section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin:0 0 13px;box-shadow:0 2px 8px #102a4308}
+h2{font-size:20px;margin:4px 0 14px}h3{font-size:15px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);font-weight:650}
+input,select,textarea{width:100%;border:1px solid #cbd6e2;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #8ec5f4;border-color:var(--blue)}
+.help{font-size:12px;color:var(--muted);line-height:1.45}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#e8eef5;color:var(--ink)}.danger{background:#fff0ef;color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:#f5f8fc;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi small{display:block;color:var(--muted);font-size:11px}.kpi strong{font-size:19px;display:block;margin-top:4px}
+.status{padding:9px 11px;border-radius:9px;background:#fff8e7;color:#805b00;font-size:13px;margin:10px 0}
+.status.good{background:#eaf7ef;color:#12633d}.status.bad{background:#fff0ef;color:#a11b13}
+.checkrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.checkrow input{width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;z-index:6}
+.bottom button{flex:1}.muted{color:var(--muted)}.hidden{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:13px 15px}.tabs{top:63px}}
+@media print{header,.tabs,.bottom,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}section{display:none!important}#final{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#102b45">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<header><div style="font-size:18px;font-weight:800">KAGB Personal Housing Assistant</div><div class="sub">Personal-use assessment tool • Data stays in this browser on this device</div></header>
+<main>
+<nav class="tabs" id="tabs">
+<button class="active" data-tab="applicant">1 Applicant</button><button data-tab="history">2 Loan History</button><button data-tab="property">3 Property & Product</button><button data-tab="eligibility">4 Eligibility</button><button data-tab="authority">5 Authority</button><button data-tab="final">6 Final Assessment</button>
+</nav>
+<section id="applicant" class="active">
+<div class="card"><h2>Applicant details</h2><div class="grid">
+<div class="field"><label>Applicant name</label><input id="name" placeholder="Enter applicant name"></div>
+<div class="field"><label>Branch</label><input id="branch" placeholder="Branch name"></div>
+<div class="field"><label>Age (years)</label><input id="age" type="number" min="18" max="100" value="45"></div>
+<div class="field"><label>Branch scale</label><select id="scale"><option value="I">Scale I</option><option value="II">Scale II</option><option value="III">Scale III</option><option value="IV">Scale IV</option></select></div>
+<div class="field"><label>Applicant type</label><select id="incomeType"><option value="non">Non-salaried</option><option value="sal">Salaried</option></select></div>
+<div class="field"><label>CIBIL score</label><input id="cibil" type="number" value="750"></div>
+<div class="field"><label>Last drawn monthly gross salary (₹) — salaried</label><input id="salary" type="number" value="0"></div>
+<div class="field"><label>Year 1 gross annual income (₹) — non-salaried</label><input id="inc1" type="number" value="0"></div>
+<div class="field"><label>Year 2 gross annual income (₹)</label><input id="inc2" type="number" value="0"></div>
+<div class="field"><label>Year 3 gross annual income (₹)</label><input id="inc3" type="number" value="0"></div>
+</div><p class="help">Enter gross income supported by records. Non-salaried eligibility uses the average gross annual income of the preceding 3 years.</p></div>
+</section>
+<section id="history">
+<div class="card"><h2>Existing loan commitments</h2><p class="help">Add each existing facility. EMI is included in repayment-capacity calculation even where a facility may be excluded from authority aggregation.</p>
+<div class="grid">
+<div class="field"><label>Existing monthly EMI total (₹) — all loans combined</label><input id="existingEmi" type="number" min="0" value="0" oninput="syncExistingEmi(this.value)"></div>
+<div class="field"><label>Existing KAGB housing loan outstanding (₹)</label><input id="existingHousing" type="number" value="0"></div>
+<div class="field"><label>Existing housing loan EMI (₹) — if entered separately</label><input id="housingEmi" type="number" min="0" value="0" oninput="syncExistingEmi(this.value)"></div>
+<div class="field"><label>Previous sanctioning authority</label><select id="prevAuthority"><option value="none">No previous higher authority</option><option>Branch</option><option>SM-CAC RO</option><option>RM-CAC RO</option><option>CM-CAC HO</option><option>GM-CAC HO</option><option>Chairman-CAC HO</option></select></div>
+</div>
+<div class="status">Enter all existing EMIs in the total field OR enter the housing EMI separately. The app reads the EMI fields and uses the highest value to avoid double-counting the same EMI. For multiple separate loans, add their EMIs together in the total field.</div>
+</div></section>
+<section id="property">
+<div class="card"><h2>Property & loan product</h2><div class="grid">
+<div class="field"><label>Purpose / property type</label><select id="purpose"><option value="construction">Construction / Under-construction</option><option value="ready">Ready-built house / flat</option><option value="composite">Site + construction (composite)</option><option value="repair">Repairs / renovation / expansion</option><option value="takeover">Housing loan takeover</option></select></div>
+<div class="field"><label>Requested loan amount (₹)</label><input id="requested" type="number" value="2000000"></div>
+<div class="field"><label>Total project / property cost (₹)</label><input id="projectCost" type="number" value="3000000"></div>
+<div class="field"><label>Valuation amount (₹)</label><input id="valuation" type="number" value="3000000"></div>
+<div class="field"><label>Building age (years) — ready-built</label><input id="buildingAge" type="number" value="0"></div>
+<div class="field"><label>Residual life (years)</label><input id="residual" type="number" value="40"></div>
+<div class="field"><label>Proposed ROI (% p.a.)</label><input id="roi" type="number" step=".01" value="8"></div>
+<div class="field"><label>Requested tenure (years)</label><input id="tenure" type="number" value="20"></div>
+</div><p class="help">Margin guidance used here: construction/under-construction 10% up to ₹30 lakh loan, 15% above ₹30 lakh to ₹75 lakh, 20% above ₹75 lakh; ready-built based on building age; repairs 25%. Exact LTV is not hardcoded because the supplied scheme circular does not specify a universal LTV percentage.</p></div>
+</section>
+<section id="eligibility">
+<div class="card"><h2>Eligibility calculation</h2><div class="grid">
+<div class="field"><label>Existing monthly EMI commitments (₹)</label><input id="existingEmiQuick" type="number" min="0" value="0" oninput="syncExistingEmi(this.value)"></div>
+<div class="field"><label>Relaxation requested?</label><select id="relax"><option value="no">No</option><option value="yes">Yes — subject to conditions</option></select></div>
+<div class="field"><label>Adverse credit record within 3 years?</label><select id="adverse"><option value="no">No</option><option value="yes">Yes</option></select></div>
+</div><p class="help">Enter existing EMI here, in Loan History total, or in the separate housing EMI field. The calculation reads all three and uses the highest value so the same EMI is not counted twice. For multiple loans, enter their combined EMI total.</p><div class="actions"><button class="primary" onclick="calculate()">Calculate assessment</button></div></div>
+<div class="card"><h3>Calculated results</h3><div class="kpis">
+<div class="kpi"><small>Income-based ceiling</small><strong id="incomeCap">₹0</strong></div>
+<div class="kpi"><small>Proposed EMI</small><strong id="emi">₹0</strong></div>
+<div class="kpi"><small>Monthly gross income</small><strong id="monthlyIncome">₹0</strong></div>
+<div class="kpi"><small>Existing monthly EMIs</small><strong id="existingEmiDisplay">₹0</strong></div>
+<div class="kpi"><small>Total monthly EMI burden</small><strong id="totalEmiDisplay">₹0</strong></div>
+<div class="kpi"><small>Actual NTH after all EMIs</small><strong id="balance">₹0</strong></div>
+<div class="kpi"><small>Minimum NTH required</small><strong id="minNthDisplay">₹0</strong></div>
+<div class="kpi"><small>Maximum EMI available for new loan</small><strong id="maxNewEmiDisplay">₹0</strong></div>
+</div><div id="eligStatus" class="status">Enter applicant and loan details, then calculate.</div>
+<table><tbody id="calcRows"></tbody></table></div>
+</section>
+<section id="authority">
+<div class="card"><h2>Sanctioning authority</h2><div id="authorityResult" class="status">Calculate eligibility first. Authority routing is indicative and must be checked against the latest delegation and CIBIL circulars.</div>
+<h3>Authority selection</h3>
+<div class="field"><label>Sanctioning authority — select / confirm</label>
+<select id="authorityChoice">
+<option value="">Select competent authority</option>
+<option>Branch Manager — Scale I</option>
+<option>Branch Manager — Scale II</option>
+<option>Branch Manager — Scale III</option>
+<option>Branch Manager — Scale IV</option>
+<option>SM-CAC — Regional Office (up to ₹50 lakh)</option>
+<option>RM-CAC — Scale IV, Regional Office (up to ₹100 lakh)</option>
+<option>RM-CAC — Scale V, Regional Office (up to ₹125 lakh)</option>
+<option>CM-CAC — Head Office (up to ₹175 lakh)</option>
+<option>GM-CAC — Head Office (up to ₹300 lakh)</option>
+<option>Chairman-CAC — Head Office (up to ₹500 lakh)</option>
+</select></div>
+<p class="help">Authority list is provided for selection and review. The app will show a preliminary recommendation for the simple branch sub-limit example; do not treat the selected item as sanction approval.</p>
+<h3>Branch housing sub-limits</h3><table><tr><th>Branch scale</th><th>Housing sub-limit</th></tr><tr><td>Scale I</td><td>₹10 lakh</td></tr><tr><td>Scale II</td><td>₹15 lakh</td></tr><tr><td>Scale III</td><td>₹25 lakh</td></tr><tr><td>Scale IV</td><td>₹50 lakh</td></tr></table>
+<p class="help">Preliminary routing is displayed where the delegation example is established: Scale I branch with a housing request up to ₹20 lakh → SM-CAC, RO. This is not a final sanctioning authority determination. Verify aggregate exposure, previous sanctioning authority, CIBIL risk escalation, adverse records and the latest delegation circular before recording the competent authority.</p></div>
+</section>
+<section id="final">
+<div class="card"><h2>Final assessment — internal</h2><div id="internalSummary">Complete applicant and loan details, then calculate.</div></div>
+<div class="card"><h2>Branch internal checklist</h2><p class="help">Mark each item. Only Pending items will appear in the borrower summary.</p><div id="checklist"></div></div>
+<div class="card" id="borrowerCard"><h2>Borrower assessment summary</h2><div id="borrowerSummary">Borrower summary will appear after calculation.</div><p class="help">This is an indicative assessment only, not a sanction letter or commitment to lend. Final eligibility is subject to verification, applicable KAGB circulars, valuation, legal opinion and competent authority approval.</p><div class="actions no-print"><button class="primary" onclick="window.print()">Print / Save as PDF</button><button class="secondary" onclick="copyBorrower()">Copy borrower summary</button></div></div>
+</section>
+</main>
+<div class="bottom no-print"><button class="secondary" onclick="saveCase()">Save case</button><button class="secondary" onclick="loadCase()">Load saved case</button><button class="primary" onclick="nextTab()">Next section →</button></div>
+<script>
+const ids=['name','branch','age','scale','incomeType','cibil','salary','inc1','inc2','inc3','existingEmi','existingHousing','housingEmi','prevAuthority','purpose','requested','projectCost','valuation','buildingAge','residual','roi','tenure','relax','adverse'];
+const docs=['Loan application and KYC','Income proof / ITRs as applicable','Credit reports of applicant and relevant parties','Detailed LSR','Minimum 30-year EC','Certified latest sale deed and E-Khata','SRO search certificate / fee receipt','BM LSR checklist and approval','Panel valuer report','Latest property tax receipt','CERSAI search and charge confirmation','Insurance','Approved plan / RERA / builder documents (if applicable)','Takeover statement and repayment track (if applicable)','Mortgage and loan documentation'];
+let current='applicant', last=null;
+const money=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+function val(id){return document.getElementById(id).value}
+function num(id){return Number(val(id))||0}
+function monthly(){return val('incomeType')==='sal'?num('salary'):(num('inc1')+num('inc2')+num('inc3'))/3/12}
+function emiCalc(p,r,y){let m=r/1200,n=y*12;if(!p||!n)return 0;if(!r)return p/n;let x=Math.pow(1+m,n);return p*m*x/(x-1)}
+function risk(score){if(score>=850)return 'Low';if(score>=771)return 'Fair';if(score>=731)return 'Normal';if(score>=651)return 'Moderate';if(score<651&&score>0)return 'High';return 'Not entered'}
+function marginPct(purpose,amount,age){if(purpose==='repair')return 25;if(purpose==='ready'){if(age<10)return 10;if(age<=25)return 20;if(age<=30)return 30;return null}if(purpose==='construction'||purpose==='composite'){if(amount<=3000000)return 10;if(amount<=7500000)return 15;return 20}return null}
+function syncExistingEmi(v){
+ const n=Math.max(0,Number(v)||0);
+ document.getElementById('existingEmiQuick').value=n;
+ document.getElementById('existingEmi').value=n;
+ document.getElementById('housingEmi').value=n;
+}
+function calculate(){
+ const mi=monthly(),req=num('requested'),roi=num('roi'),ten=num('tenure'),emi=emiCalc(req,roi,ten),existing=Math.max(num('existingEmiQuick'),num('existingEmi'),num('housingEmi'));
+ document.getElementById('existingEmi').value=existing;
+ document.getElementById('existingEmiQuick').value=existing;
+ const riskBand=risk(num('cibil'));const relax=val('relax')==='yes'&&(riskBand==='Low'||riskBand==='Normal');
+ const multiplier=val('incomeType')==='sal'?(relax?84:72):(relax?7:6);
+ const cap=val('incomeType')==='sal'?num('salary')*multiplier:((num('inc1')+num('inc2')+num('inc3'))/3)*multiplier;
+ const minBalance=relax?Math.max(mi*.25,20000):Math.max(mi*.25,10000);
+ const post=mi-existing-emi, margin=marginPct(val('purpose'),req,num('buildingAge'));
+ const maxByIncome=emi>0?req*Math.max(0,(mi-existing-minBalance))/emi:0;
+ const eligible=Math.min(req,cap,maxByIncome);
+ last={mi,req,roi,ten,emi,existing,post,minBalance,cap,riskBand,relax,multiplier,eligible,margin};
+ document.getElementById('incomeCap').textContent=money(cap);document.getElementById('emi').textContent=money(emi);document.getElementById('monthlyIncome').textContent=money(mi);document.getElementById('existingEmiDisplay').textContent=money(existing);document.getElementById('totalEmiDisplay').textContent=money(existing+emi);document.getElementById('balance').textContent=money(post);document.getElementById('minNthDisplay').textContent=money(minBalance);document.getElementById('maxNewEmiDisplay').textContent=money(Math.max(0,mi-existing-minBalance));
+ let ok=post>=minBalance;let s=document.getElementById('eligStatus');s.className='status '+(ok?'good':'bad');s.textContent=ok?'Repayment-capacity test: passes on entered figures.':'Repayment-capacity test: does not pass on entered figures.';
+ let rows=[['CIBIL risk band',riskBand],['Income multiplier applied',multiplier+'×'],['Income-based ceiling',money(cap)],['Existing monthly EMI commitments',money(existing)],['Proposed EMI',money(emi)],['Total monthly EMI burden',money(existing+emi)],['Minimum NTH required',money(minBalance)],['Actual NTH after existing and proposed EMIs',money(post)],['Maximum EMI available for proposed loan',money(Math.max(0,mi-existing-minBalance))],['Indicative eligible amount',money(eligible)],['Indicative margin',margin===null?'Needs manual review':margin+'%'],['Property residual life check',val('purpose')==='ready'?(num('residual')>=ten+5?'Pass':'Check: residual life should exceed repayment period by 5 years'):'Not applicable / verify']];
+ document.getElementById('calcRows').innerHTML=rows.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('');
+ let sub={I:1000000,II:1500000,III:2500000,IV:5000000}[val('scale')];
+ let auth=document.getElementById('authorityResult');
+ let preliminaryRoute='';
+ let suggestedAuthority='';
+ if(req<=sub){
+   suggestedAuthority='Branch Manager — Scale '+val('scale');
+ } else if(req<=5000000){
+   suggestedAuthority='SM-CAC — Regional Office (up to ₹50 lakh)';
+   preliminaryRoute='Preliminary base route: SM-CAC, Regional Office.';
+ } else if(req<=10000000){
+   suggestedAuthority='RM-CAC — Scale IV, Regional Office (up to ₹100 lakh)';
+   preliminaryRoute='Preliminary base route: RM-CAC, Scale IV, Regional Office.';
+ } else if(req<=12500000){
+   suggestedAuthority='RM-CAC — Scale V, Regional Office (up to ₹125 lakh)';
+   preliminaryRoute='Preliminary base route: RM-CAC, Scale V, Regional Office.';
+ } else if(req<=17500000){
+   suggestedAuthority='CM-CAC — Head Office (up to ₹175 lakh)';
+   preliminaryRoute='Preliminary base route: CM-CAC, Head Office.';
+ } else if(req<=30000000){
+   suggestedAuthority='GM-CAC — Head Office (up to ₹300 lakh)';
+   preliminaryRoute='Preliminary base route: GM-CAC, Head Office.';
+ } else if(req<=50000000){
+   suggestedAuthority='Chairman-CAC — Head Office (up to ₹500 lakh)';
+   preliminaryRoute='Preliminary base route: Chairman-CAC, Head Office.';
+ }
+ auth.className='status '+(req<=sub?'good':'bad');
+ const authorityChoice=document.getElementById('authorityChoice');
+ authorityChoice.value=suggestedAuthority||'';
+ auth.textContent=req<=sub
+ ? 'Requested amount is within the stated Scale '+val('scale')+' branch housing sub-limit. Preliminary authority: '+suggestedAuthority+'. Subject to aggregate exposure, previous authority and other delegation rules.'
+ : 'Requested amount exceeds the stated Scale '+val('scale')+' branch housing sub-limit ('+money(sub)+'). '+(preliminaryRoute||'No automatic authority suggestion: amount is above the listed delegation bands; refer for specific delegation review.')+' The dropdown has been updated automatically using the requested amount and listed authority limits. This is only a base route; total exposure, previous sanctioning authority, CIBIL escalation and adverse-record rules may require a higher authority.';
+ document.getElementById('internalSummary').innerHTML=`<p><b>${val('name')||'Applicant'}</b> • ${val('branch')||'Branch not entered'} • Scale ${val('scale')}</p><p>Income type: ${val('incomeType')==='sal'?'Salaried':'Non-salaried'}; CIBIL ${num('cibil')} (${riskBand}); ROI ${roi}% p.a.; tenure ${ten} years.</p><p>Requested: ${money(req)}; indicative eligibility: <b>${money(eligible)}</b>; existing EMIs: ${money(existing)}; proposed EMI: ${money(emi)}; total EMI burden: ${money(existing+emi)}; actual NTH after all EMIs: ${money(post)}; minimum NTH required: ${money(minBalance)}.</p><p>Authority: ${auth.textContent}</p><p><b>Internal note:</b> Indicative only. Verify original sanction authority for each existing facility, all exposure aggregation rules, CIBIL escalation and latest circulars.</p>`;
+ renderBorrower();return last;
+}
+function renderBorrower(){if(!last)return;let pending=[...document.querySelectorAll('#checklist select')].filter(x=>x.value==='Pending').map(x=>x.dataset.doc);document.getElementById('borrowerSummary').innerHTML=`<h3>${val('name')||'Applicant'}</h3><p>Branch: ${val('branch')||'—'}</p><table><tr><th>Requested amount</th><td>${money(last.req)}</td></tr><tr><th>Indicative eligible amount</th><td>${money(last.eligible)}</td></tr><tr><th>ROI</th><td>${last.roi}% p.a.</td></tr><tr><th>Tenure</th><td>${last.ten} years</td></tr><tr><th>Proposed EMI</th><td>${money(last.emi)}</td></tr><tr><th>Existing monthly EMI commitments</th><td>${money(last.existing)}</td></tr><tr><th>Total monthly EMI burden</th><td>${money(last.existing+last.emi)}</td></tr></table><h3 style="margin-top:14px">Documents pending</h3>${pending.length?'<ul>'+pending.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>No pending documents recorded in this checklist.</p>'}<p class="help">Indicative assessment only; not a sanction letter.</p>`}
+function buildChecklist(){document.getElementById('checklist').innerHTML=docs.map(d=>`<div class="checkrow"><div style="flex:1">${d}</div><select data-doc="${d}" aria-label="${d} status"><option>Pending</option><option>Received</option><option>Verified</option><option>Not Applicable</option></select></div>`).join('');document.querySelectorAll('#checklist select').forEach(x=>x.addEventListener('change',renderBorrower))}
+function saveCase(){let data={};ids.forEach(i=>data[i]=val(i));data.checks=[...document.querySelectorAll('#checklist select')].map(x=>[x.dataset.doc,x.value]);localStorage.setItem('kagbHousingCase',JSON.stringify(data));alert('Case saved on this device/browser.')}
+function loadCase(){let raw=localStorage.getItem('kagbHousingCase');if(!raw){alert('No saved case found in this browser.');return}let d=JSON.parse(raw);ids.forEach(i=>{if(d[i]!==undefined)document.getElementById(i).value=d[i]});document.getElementById('existingEmiQuick').value=d.existingEmi||0;(d.checks||[]).forEach(([name,status])=>{let x=[...document.querySelectorAll('#checklist select')].find(y=>y.dataset.doc===name);if(x)x.value=status});calculate();alert('Saved case loaded.')}
+function copyBorrower(){let t=document.getElementById('borrowerSummary').innerText+'\n\nIndicative assessment only; not a sanction letter.';navigator.clipboard?.writeText(t).then(()=>alert('Borrower summary copied.')).catch(()=>alert('Copy not available in this browser; use Print / Save as PDF.'))}
+function showTab(id){current=id;document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo(0,0);if(id==='final'&&last)renderBorrower()}
+function nextTab(){let a=['applicant','history','property','eligibility','authority','final'];let i=a.indexOf(current);if(current==='eligibility')calculate();if(i<a.length-1)showTab(a[i+1])}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+buildChecklist();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline setup:', err));
+  });
+}
+</script>
+</body></html>
